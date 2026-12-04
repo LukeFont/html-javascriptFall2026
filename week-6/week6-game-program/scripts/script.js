@@ -232,6 +232,8 @@ function game() {
                 cars.push({
                     x: Math.floor(Math.random() * 5)*100 + 20,
                     y: -100,
+                    width: 60,
+                    height: 90,
                     color: getRandomColor(),
                     speed: 4,
                 });
@@ -299,17 +301,26 @@ function game() {
                     powerUps.splice(k, 1);
                     continue;
                 }
+                if (powerUp.color === 'red') {
+                    ctx.drawImage(document.getElementById('redOrb'), powerUp.x - 20, powerUp.y - 20, 40, 40);
+                } else if (powerUp.color === 'green') {
+                    ctx.drawImage(document.getElementById('greenOrb'), powerUp.x - 20, powerUp.y - 20, 40, 40);
+                } else if (powerUp.color === 'blue') {
+                    ctx.drawImage(document.getElementById('blueOrb'), powerUp.x - 20, powerUp.y - 20, 40, 40);
+                } else {
+                    ctx.drawImage(document.getElementById('yellowOrb'), powerUp.x - 20, powerUp.y - 20, 40, 40);
+                }
 
                 //deletes the power-up if it spawns inside of a car
-                // if (playerToPowerUpCollision(car, powerUps[k])) {
-                //     powerUps.splice(k, 1)
-                //     continue;
-                // }
+                if (playerToPowerUpCollision(car, powerUps[k])) {
+                    powerUps.splice(k, 1)
+                    continue;
+                }
                 
-                ctx.beginPath();
-                ctx.fillStyle = powerUp.color;
-                ctx.arc(powerUp.x, powerUp.y, powerUp.radius, 0, 2 * Math.PI);
-                ctx.fill();
+                // ctx.beginPath();
+                // ctx.fillStyle = powerUp.color;
+                // ctx.arc(powerUp.x, powerUp.y, powerUp.radius, 0, 2 * Math.PI);
+                // ctx.fill();
             }
             
             //checks for spawn collisions and deletes the powerUp if it is inside of a car
