@@ -24,17 +24,18 @@ function switchScenes(nameOfScene){
 }
 
 //player stuff
-var player = {
+var playerSprite = {
+    image: document.getElementById('whiteCar'),
     x: canvas.width / 2,
     y: canvas.height / 2 + 250,
     width: 60,
     height: 90,
-    color: 'black' 
+    color: 'white'
 }
 var acceleration = 1.2;
 var friction = .8;
 
-player.moveX = 0;
+playerSprite.moveX = 0;
 
 // Powerup stuff <OLD>
 // function createPowerUp() {
@@ -211,8 +212,8 @@ function game() {
 
             
             // spawn player
-            ctx.fillStyle = player.color;
-            ctx.fillRect(player.x, player.y, player.width, player.height);
+            // ctx.fillStyle = player.color;
+            ctx.drawImage(playerSprite.image, playerSprite.x, playerSprite.y, 60, 90);
             
             //old spawn loop code
             // for (var i = 0; i < cars.length; i++){
@@ -231,8 +232,6 @@ function game() {
                 cars.push({
                     x: Math.floor(Math.random() * 5)*100 + 20,
                     y: -100,
-                    width: 60,
-                    height: 90,
                     color: getRandomColor(),
                     speed: 4,
                 });
@@ -248,20 +247,29 @@ function game() {
                     continue;
                 }
 
-                ctx.fillStyle = car.color;
-                ctx.fillRect(car.x, car.y, car.width, car.height);
+                if (car.color === 'red') {
+                    ctx.drawImage(document.getElementById('redCar'), car.x, car.y, 60, 90);
+                } else if (car.color === 'green') {
+                    ctx.drawImage(document.getElementById('greenCar'), car.x, car.y, 60, 90);
+                } else if (car.color === 'blue') {
+                    ctx.drawImage(document.getElementById('blueCar'), car.x, car.y, 60, 90);
+                } else {
+                    ctx.drawImage(document.getElementById('yellowCar'), car.x, car.y, 60, 90);
+                }
+                //ctx.fillStyle = car.color;
+                //ctx.fillRect(car.x, car.y, car.width, car.height);
             }
             
             //check for player car collision
             for (var j = 0; j < cars.length; j++) {
-                if (playerCollision(player, cars[j])) {
+                if (playerCollision(playerSprite, cars[j])) {
                     switchScenes("gameover")
                 }
             }
             
             //checks for player colliding with powerup
             for (var m = 0; m < powerUps.length; m++) {
-                if (playerToPowerUpCollision(player, powerUps[m])) {
+                if (playerToPowerUpCollision(playerSprite, powerUps[m])) {
                     storedPowerUp = powerUp.color;
                     storedPowerUpColor = powerUp.color;
                     powerUps.splice(m, 1);
@@ -315,14 +323,24 @@ function game() {
            }
             
             if (space && storedPowerUp != 'none') {
-                player.color = storedPowerUp;
+                playerSprite.color = storedPowerUp;
+                if (storedPowerUp === 'red') {
+                    playerSprite.image = document.getElementById('redCar');
+                } else if (storedPowerUp === 'green') {
+                    playerSprite.image = document.getElementById('greenCar');
+                }  else if (storedPowerUp === 'blue') {
+                    playerSprite.image = document.getElementById('blueCar');
+                } else if (storedPowerUp === 'yellow') {
+                    playerSprite.image = document.getElementById('yellowCar');
+                }
                 storedPowerUp = "none";
                 storedPowerUpColor = 'white';
                 powerUpDuration = 180;
             }
 
             if(powerUpDuration === 0){
-                player.color = 'black';
+                playerSprite.color = 'white';
+                ctx.drawImage(document.getElementById(`${playerSprite.color}Car`), playerSprite.x, playerSprite.y, 60, 90);
             }
 
             // Draw stored power up display
@@ -339,25 +357,25 @@ function game() {
             ctx.strokeText(`Time: ${seconds} sec.`, 10, 80);
 
             // Player movement
-            player.moveX *= friction
-            player.x += player.moveX
+            playerSprite.moveX *= friction
+            playerSprite.x += playerSprite.moveX
             
             // actual movement
             if(a){
-                player.x -= 1;
-                player.moveX -= acceleration
+                playerSprite.x -= 1;
+                playerSprite.moveX -= acceleration
                 
             }
             if(d){
-                player.x += 1;
-                player.moveX += acceleration
+                playerSprite.x += 1;
+                playerSprite.moveX += acceleration
             }
             
-            if (player.x < 0) {
-                player.x = 0
+            if (playerSprite.x < 0) {
+                playerSprite.x = 0
             }
-            if (player.x > canvas.width - player.width) {
-                player.x = canvas.width - player.width
+            if (playerSprite.x > canvas.width - 60) {
+                playerSprite.x = canvas.width - 60
             }
 
             break;
@@ -386,7 +404,7 @@ function game() {
             if (enter) {
                 seconds = 0;
                 storedPowerUp = "none"
-                player.color = 'black';
+                playerSprite.image = document.getElementById('whiteCar');
                 storedPowerUpColor = 'white';
                 switchScenes("game");
                 
@@ -394,7 +412,7 @@ function game() {
             if (escape) {
                 seconds = 0;
                 storedPowerUp = "none"
-                player.color = 'black';
+                playerSprite.image = document.getElementById('whiteCar');
                 storedPowerUpColor = 'white';
                 switchScenes("title");
             }
