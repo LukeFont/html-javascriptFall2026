@@ -13,6 +13,13 @@ function calculateTimer(){
     }
 }
 
+//crashing sound
+var crashSound = new Audio('audio/crash.mp3');
+
+//engine sound
+var engineSound = new Audio('audio/engine.mp3');
+engineSound.loop = true;
+
 var collisionCooldown = 0;
 
 var states = ["title", "game", "gameover"];
@@ -21,6 +28,67 @@ var states = "title";
 // Switch scenes function
 function switchScenes(nameOfScene){
         states = nameOfScene;
+}
+
+//create background object
+var background = {
+    image: document.getElementById('asphalt'),
+    y: 0
+};
+
+//create second background object for scrolling effect
+var background2 = {
+    image: document.getElementById('asphalt'),
+    y: -canvas.height
+};
+
+//create road lines objects and then another one stacked for scrolling effect
+var roadLines1 = {
+    image: document.getElementById('roadlines'),
+    x: 100-2.5,
+    y: 0
+};
+
+var roadlines1top = {
+    image: document.getElementById('roadlines'),
+    x: 100-2.5,
+    y: -canvas.height
+}
+
+var roadlines2 = {
+    image: document.getElementById('roadlines'),
+    x: 200-2.5,
+    y: 0
+}
+
+var roadlines2top = {
+    image: document.getElementById('roadlines'),
+    x: 200-2.5,
+    y: -canvas.height
+}
+
+var roadlines3 = {
+    image: document.getElementById('roadlines'),
+    x: 300-2.5,
+    y: 0
+}
+
+var roadlines3top = {
+    image: document.getElementById('roadlines'),
+    x: 300-2.5,
+    y: -canvas.height
+}
+
+var roadlines4 = {
+    image: document.getElementById('roadlines'),
+    x: 400-2.5,
+    y: 0
+}
+
+var roadlines4top = {
+    image: document.getElementById('roadlines'),
+    x: 400-2.5,
+    y: -canvas.height
 }
 
 //player stuff
@@ -128,6 +196,8 @@ function playerToPowerUpCollision(obj, powerUp) {
 
 
 
+
+
 // Actual game
 function game() {
     //clear the screen
@@ -154,6 +224,9 @@ function game() {
             //clear the screen
             ctx.clearRect(0, 0, canvas.width, canvas.height)
 
+            //start engine sound
+            engineSound.play();
+
             // timer incrementer
             funcTimer++
 
@@ -175,8 +248,20 @@ function game() {
             }
 
             // create gray canvas background
-            ctx.fillStyle = 'gray';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            // ctx.fillStyle = 'gray';
+            // ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // create scrolling background
+            ctx.drawImage(background.image, 0, background.y, canvas.width, canvas.height);
+            ctx.drawImage(background2.image, 0, background2.y, canvas.width, canvas.height);
+            background.y += 8;
+            background2.y += 8;
+            if (background.y >= canvas.height) {
+                background.y = -canvas.height;
+            }
+            if (background2.y >= canvas.height) {
+                background2.y = -canvas.height;
+            }
 
             // Lane lines loop? <attempted, failed>
                 // The goal wast initially to make groups of four and then push/splice those groups of four to get dashed road lines, but it didn't come to be.
@@ -204,11 +289,51 @@ function game() {
             // }
 
             // Lane lines
-            ctx.fillStyle = 'white';
-            ctx.fillRect(100-2.5, 0, 5, canvas.height);
-            ctx.fillRect(200-2.5, 0, 5, canvas.height);
-            ctx.fillRect(300-2.5, 0, 5, canvas.height);
-            ctx.fillRect(400-2.5, 0, 5, canvas.height);
+            // ctx.fillStyle = 'white';
+            // ctx.fillRect(100-2.5, 0, 5, canvas.height);
+            // ctx.fillRect(200-2.5, 0, 5, canvas.height);
+            // ctx.fillRect(300-2.5, 0, 5, canvas.height);
+            // ctx.fillRect(400-2.5, 0, 5, canvas.height);
+            ctx.drawImage(roadLines1.image, roadLines1.x, roadLines1.y, 5, canvas.height);
+            ctx.drawImage(roadlines1top.image, roadlines1top.x, roadlines1top.y, 5, canvas.height);
+            ctx.drawImage(roadlines2.image, roadlines2.x, roadlines2.y, 5, canvas.height);
+            ctx.drawImage(roadlines2top.image, roadlines2top.x, roadlines2top.y, 5, canvas.height);
+            ctx.drawImage(roadlines3.image, roadlines3.x, roadlines3.y, 5, canvas.height);
+            ctx.drawImage(roadlines3top.image, roadlines3top.x, roadlines3top.y, 5, canvas.height);
+            ctx.drawImage(roadlines4.image, roadlines4.x, roadlines4.y, 5, canvas.height);
+            ctx.drawImage(roadlines4top.image, roadlines4top.x, roadlines4top.y, 5, canvas.height);
+            roadLines1.y += 8;
+            roadlines1top.y += 8;
+            roadlines2.y += 8;
+            roadlines2top.y += 8;
+            roadlines3.y += 8;
+            roadlines3top.y += 8;
+            roadlines4.y += 8;
+            roadlines4top.y += 8;
+            if (roadLines1.y >= canvas.height) {
+                roadLines1.y = -canvas.height;
+            }
+            if (roadlines1top.y >= canvas.height) {
+                roadlines1top.y = -canvas.height;
+            }
+            if (roadlines2.y >= canvas.height) {
+                roadlines2.y = -canvas.height;
+            }
+            if (roadlines2top.y >= canvas.height) {
+                roadlines2top.y = -canvas.height;
+            }
+            if (roadlines3.y >= canvas.height) {
+                roadlines3.y = -canvas.height;
+            }
+            if (roadlines3top.y >= canvas.height) {
+                roadlines3top.y = -canvas.height;
+            }
+            if (roadlines4.y >= canvas.height) {
+                roadlines4.y = -canvas.height;
+            }
+            if (roadlines4top.y >= canvas.height) {
+                roadlines4top.y = -canvas.height;
+            }
 
             
             // spawn player
@@ -265,6 +390,8 @@ function game() {
             //check for player car collision
             for (var j = 0; j < cars.length; j++) {
                 if (playerCollision(playerSprite, cars[j])) {
+                    engineSound.pause();
+                    crashSound.play();
                     switchScenes("gameover")
                 }
             }
