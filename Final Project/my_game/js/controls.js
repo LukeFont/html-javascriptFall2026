@@ -5,6 +5,7 @@ var w = false;
 var a = false;
 var s = false;
 var d = false;
+var f = false;
 var sp = false;
 var up = false;
 var down = false;
@@ -21,6 +22,7 @@ function press(e)
     if(e.keyCode == 83){s = true;}
     if(e.keyCode == 65){a = true;}
     if(e.keyCode == 68){d = true;}
+    if(e.keyCode == 70){f = true;}
     if(e.keyCode == 38){up = true;}
     if(e.keyCode == 40){down = true;}
     if(e.keyCode == 37){left = true;}
@@ -36,6 +38,7 @@ function release(e)
     if(e.keyCode == 83){s = false;}
     if(e.keyCode == 65){a = false;}
     if(e.keyCode == 68){d = false;}
+    if(e.keyCode == 70){f = false;}
     if(e.keyCode == 38){up = false;}
     if(e.keyCode == 40){down = false;}
     if(e.keyCode == 37){left = false;}
