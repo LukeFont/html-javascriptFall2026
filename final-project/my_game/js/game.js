@@ -137,7 +137,7 @@ function main() {
             ctx.fillText("Mouse to Aim", c.width / 2, c.height / 2 + 160);
 
             ctx.fillText("TIP: Enemies with shields will block missiles", c.width / 2, c.height / 2 + 200);
-            ctx.fillText("ALSO: Defeating enemies will restore health", c.width / 2, c.height / 2 + 220);
+            ctx.fillText("ALSO: Defeating enemies will drop health pickups", c.width / 2, c.height / 2 + 220);
 
             //click to start game
             if(mouse.pressed)
@@ -169,12 +169,12 @@ function main() {
 
 
 
-            //spawn player
+            
             //get angle between player and mouse
             player.angle = Math.atan2(mouseY - player.y, mouseX - player.x);
             // console.log(player.angle)
 
-
+            //spawn player
             //update sprite to face mouse
             ctx.save();
             ctx.translate(player.x, player.y);
@@ -314,7 +314,7 @@ function main() {
                 })
                 spawnCooldown = 200;
             }
-            //spawn enemies and handle their movement and drawing
+            //spawn enemies and handle their movement
             for (var j = enemies.length - 1; j >= 0; j--) {
                 enemy = enemies[j];
 
@@ -398,20 +398,7 @@ function main() {
                         vy: Math.sin(enemy.angle) * bulletSpeed
                     });
                 }
-                //bullets move towards player
-                // for (var q = enemyBullets.length - 1; q >= 0; q--) {
-                //     var enemyBullet = enemyBullets[q];
-                //     enemyBullet.x += enemyBullet.vx;
-                //     enemyBullet.y += enemyBullet.vy;
-                //     // ctx.fillStyle = "red";
-                //     // ctx.fillRect(enemyBullet.x, enemyBullet.y, 15, 5);
-
-                //     //remove enemy bullet if it goes off screen
-                //     if (enemyBullet.x < 0 || enemyBullet.x > c.width || enemyBullet.y < 0 || enemyBullet.y > c.height) {
-                //         enemyBullets.splice(q, 1);
-                //         continue;
-                //     }
-                // }
+                
 
                 for (var m = missles.length - 1; m >= 0; m--) {
                     var enemyLeft = enemy.x - enemy.width / 2;
@@ -460,7 +447,7 @@ function main() {
                     }
 
                 }
-                console.log(kills);
+                // console.log(kills);
             //draw and update enemy bullets
             for (var q = enemyBullets.length - 1; q >= 0; q--) {
                 var enemyBullet = enemyBullets[q];
