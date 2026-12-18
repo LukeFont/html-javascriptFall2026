@@ -32,12 +32,17 @@ document.addEventListener('mousemove', (event) => {
     //   console.log(`X: ${mouseX}, Y: ${mouseY}`);
 });
 
+//healthPack
+var healthPacks = [];
 
 //enemies defeated counter
 var kills = 0;
 
 var states = ["title", "game", "gameover"];
 var states = "title";
+
+//timer for explosion duration
+var explosionTimer = 0;
 
 //enemy spawn cooldown timer
 var spawnCooldown = 0;
@@ -51,8 +56,7 @@ var missleCooldown = 0;
 //thruster cooldown timer
 var thrusterCooldown = 0;
 
-//enemy fire cooldown timer
-var enemyFireCooldown = 0;
+
 
 //player object with properties for position, size, angle, and health
 var player = {
@@ -87,6 +91,11 @@ var bullets = [];
 
 //array for missles
 var missles = [];
+
+//healthPacks array to store multiple health packs
+var healthPacks = [];
+
+var previousHealthSpawn = 0;
 
 
 function bulletToEnemy(bullet, enemy) {
@@ -127,12 +136,14 @@ function main() {
             ctx.fillText("Spacebar to use thrusters", c.width / 2, c.height / 2 + 140);
             ctx.fillText("Mouse to Aim", c.width / 2, c.height / 2 + 160);
 
-            ctx.fillText("TIP: Enemies with shields block missiles", c.width / 2, c.height / 2 + 200);
+            ctx.fillText("TIP: Enemies with shields will block missiles", c.width / 2, c.height / 2 + 200);
+            ctx.fillText("ALSO: Defeating enemies will restore health", c.width / 2, c.height / 2 + 220);
 
             //click to start game
-            c.addEventListener(`click`, function () {
+            if(mouse.pressed)
+            {
                 switchScenes("game");
-            });
+            }
 
             break;
         case "game":
@@ -155,13 +166,6 @@ function main() {
             if (thrusterCooldown > 0) {
                 thrusterCooldown--;
             }
-            if (enemyFireCooldown > 0) {
-                enemyFireCooldown--;
-            }
-
-
-
-
 
 
 
@@ -227,8 +231,12 @@ function main() {
                 bullet.y += Math.sin(bullet.angle) * bullet.speed;
 
 
-                ctx.fillStyle = bullet.color;
-                ctx.fillRect(bullet.x, bullet.y, bullet.width, bullet.height);
+                ctx.save();
+                ctx.translate(bullet.x, bullet.y);
+                ctx.rotate(bullet.angle + Math.PI / 2);
+                ctx.drawImage(document.getElementById("bluelaser"), -5, -5, 10, 10);
+                ctx.restore();
+
 
                 if (bullet.x > canvas.width || bullet.x < 0 || bullet.y > canvas.height || bullet.y < 0) {
                     bullets.splice(i, 1);
@@ -249,16 +257,20 @@ function main() {
                     speed: 5,
                     color: "yellow"
                 });
-                missleCooldown = 240;
+                missleCooldown = 180;
             }
             for (var n = missles.length - 1; n >= 0; n--) {
                 missle = missles[n];
                 missle.x += Math.cos(missle.angle) * missle.speed;
                 missle.y += Math.sin(missle.angle) * missle.speed;
 
+                ctx.save();
+                ctx.translate(missle.x, missle.y);
+                ctx.rotate(missle.angle + Math.PI / 2);
+                ctx.drawImage(document.getElementById("yellowlaser"), -5, -5, 20, 20);
+                ctx.restore();
 
-                ctx.fillStyle = missle.color;
-                ctx.fillRect(missle.x, missle.y, missle.width, missle.height);
+                
 
                 if (missle.x > c.width || missle.x < 0 || missle.y > c.height || missle.y < 0) {
                     missles.splice(n, 1);
@@ -293,16 +305,16 @@ function main() {
                     width: 50,
                     height: 50,
                     angle: 0,
-                    speed: 1,
+                    speed: Math.random() * 1.5 + 0.5, //random speed between 0.5 and 2
                     health: 100,
                     shield: Math.random() < 0.3,
                     shieldOn: false,
                     shieldHealth: 100,
                     color: "red"
                 })
-                spawnCooldown = 300;
+                spawnCooldown = 200;
             }
-            //spawn enemies in random locations off of the canvas and move towards the player
+            //spawn enemies and handle their movement and drawing
             for (var j = enemies.length - 1; j >= 0; j--) {
                 enemy = enemies[j];
 
@@ -362,46 +374,44 @@ function main() {
                             bullets.splice(k, 1);
                             continue;
                         }
+                        
 
                     }
-                    //remove enemy when health is 0 and add health to player
                     if (enemy.health <= 0) {
-                        enemies.splice(j, 1)
-                        kills += 1;
-                        if (player.health < 100) {
-                            player.health += 20;
-                            if (player.health > 100) {
-                            player.health = 100;
-                            }
+                            enemies.splice(k, 1);
+                            ctx.drawImage(document.getElementById("explosion"), enemy.x - enemy.width / 2, enemy.y - enemy.height / 2, enemy.width, enemy.height);
+                            kills += 1;
+                            continue;
                         }
-                        continue;
-                    }
+                    
+                    
                 }
 
                 //enemies firing at player randomly
                 if (Math.random() < 0.01) {
-                    var bulletSpeed = 2;
+                    var bulletSpeed = 2.5;
                     enemyBullets.push({
                         x: enemy.x,
                         y: enemy.y,
+                        angle: enemy.angle,
                         vx: Math.cos(enemy.angle) * bulletSpeed,
                         vy: Math.sin(enemy.angle) * bulletSpeed
                     });
                 }
                 //bullets move towards player
-                for (var q = enemyBullets.length - 1; q >= 0; q--) {
-                    var enemyBullet = enemyBullets[q];
-                    enemyBullet.x += enemyBullet.vx;
-                    enemyBullet.y += enemyBullet.vy;
-                    ctx.fillStyle = "red";
-                    ctx.fillRect(enemyBullet.x, enemyBullet.y, 5, 5);
+                // for (var q = enemyBullets.length - 1; q >= 0; q--) {
+                //     var enemyBullet = enemyBullets[q];
+                //     enemyBullet.x += enemyBullet.vx;
+                //     enemyBullet.y += enemyBullet.vy;
+                //     // ctx.fillStyle = "red";
+                //     // ctx.fillRect(enemyBullet.x, enemyBullet.y, 15, 5);
 
-                    //remove enemy bullet if it goes off screen
-                    if (enemyBullet.x < 0 || enemyBullet.x > c.width || enemyBullet.y < 0 || enemyBullet.y > c.height) {
-                        enemyBullets.splice(q, 1);
-                        continue;
-                    }
-                }
+                //     //remove enemy bullet if it goes off screen
+                //     if (enemyBullet.x < 0 || enemyBullet.x > c.width || enemyBullet.y < 0 || enemyBullet.y > c.height) {
+                //         enemyBullets.splice(q, 1);
+                //         continue;
+                //     }
+                // }
 
                 for (var m = missles.length - 1; m >= 0; m--) {
                     var enemyLeft = enemy.x - enemy.width / 2;
@@ -413,82 +423,110 @@ function main() {
                         missles[m].y + missleSize > enemyTop &&
                         missles[m].y < enemyTop + enemy.height;
 
-                    //remove enemy when health is 0 and add health to player
+                    //remove enemy when health is 0
                     if (hitboxMissleToEnemy) {
                         if (enemy.shieldHealth <= 0) {
                             enemies.splice(j, 1)
                             missles.splice(m, 1);
+                            //explosion at enemy location which lasts for a short duration
+                            ctx.drawImage(document.getElementById("explosion"), enemy.x - enemy.width / 2, enemy.y - enemy.height / 2, enemy.width, enemy.height);
+
                             kills += 1;
-                            if (player.health < 100) {
-                                player.health += 20;
-                                if (player.health > 100) {
-                                    player.health = 100;
-                                }
-                            }
                             continue;
                         }
                         if (enemy.shieldHealth > 0) {
                             missles.splice(m, 1);
                             continue;
                         }
+                        }
+
+
+                    }
+                    
+                    //if player health drops to 0 or below, switch to gameover scene
+                    if (player.health <= 0) {
+                        switchScenes("gameover");
                     }
 
-
-                }
-                
-                //if player health drops to 0 or below, switch to gameover scene
-                if (player.health <= 0) {
-                    switchScenes("gameover");
-                }
-
-                //if enemy collides with player = gameover
-                var playerHitbox =
-                    player.x < enemy.x + 50 &&
-                    player.x + 25 > enemy.x &&
-                    player.y < enemy.y + 50 &&
-                    player.y + 25 > enemy.y;
-
-                if (playerHitbox) {
-                    switchScenes("gameover");
-                }
-
-            }
-            console.log(kills);
-
-            //create enemy bullets
-            for (var q = enemyBullets.length - 1; q >= 0; q--) {
-                    var enemyBullet = enemyBullets[q];
-                    enemyBullet.x += enemyBullet.vx;
-                    enemyBullet.y += enemyBullet.vy;
-                    ctx.fillStyle = "red";
-                    ctx.fillRect(enemyBullet.x, enemyBullet.y, 5, 5);
-
-                    //remove enemy bullet if it goes off screen
-                    if (enemyBullet.x < 0 || enemyBullet.x > c.width || enemyBullet.y < 0 || enemyBullet.y > c.height) {
-                        enemyBullets.splice(q, 1);
-                        continue;
-                    }
-
-                    //if enemy bullet colides with player do damage and remove bullet
+                    //if enemy collides with player = gameover
                     var playerHitbox =
-                        player.x < enemyBullet.x + 5 &&
-                        player.x + 25 > enemyBullet.x &&
-                        player.y < enemyBullet.y + 5 &&
-                        player.y + 25 > enemyBullet.y;
+                        player.x < enemy.x + 50 &&
+                        player.x + 25 > enemy.x &&
+                        player.y < enemy.y + 50 &&
+                        player.y + 25 > enemy.y;
 
                     if (playerHitbox) {
-                        player.health -= 20;
-                        enemyBullets.splice(q, 1);
-                        continue;
+                        switchScenes("gameover");
                     }
+
+                }
+                console.log(kills);
+            //draw and update enemy bullets
+            for (var q = enemyBullets.length - 1; q >= 0; q--) {
+                var enemyBullet = enemyBullets[q];
+                enemyBullet.x += enemyBullet.vx;
+                enemyBullet.y += enemyBullet.vy;
+                ctx.save();
+                ctx.translate(enemyBullet.x, enemyBullet.y);
+                ctx.rotate(enemyBullet.angle + Math.PI / 2);
+                ctx.drawImage(document.getElementById("redlaser"), -5, -5, 15, 15);
+                ctx.restore();
+                
+                
+
+                //remove enemy bullet if it goes off screen
+                if (enemyBullet.x < 0 || enemyBullet.x > c.width || enemyBullet.y < 0 || enemyBullet.y > c.height) {
+                    enemyBullets.splice(q, 1);
+                    continue;
                 }
 
+                //if enemy bullet colides with player do damage and remove bullet
+                var playerHitbox =
+                    player.x < enemyBullet.x + 5 &&
+                    player.x + 25 > enemyBullet.x &&
+                    player.y < enemyBullet.y + 5 &&
+                    player.y + 25 > enemyBullet.y;
 
+                if (playerHitbox) {
+                    player.health -= 20;
+                    enemyBullets.splice(q, 1);
+                    continue;
+                }
+            }
+            
+            //every 5 kills spawn a health pack
+            if (kills > 0 && kills % 5 === 0 &&  previousHealthSpawn !== kills && healthPacks.length <= 0) {
+                healthPacks.push({
+                    x: Math.random() * (c.width - 25),
+                    y: Math.random() * (c.height - 25),
+                    w: 25,
+                    h: 25,
+                    color: "green"
+                });
+                previousHealthSpawn = kills;
+            }
 
+            //draw health packs and check for collision with player
+            for (var h = healthPacks.length - 1; h >= 0; h--) {
+                var healthPack = healthPacks[h];
+                ctx.drawImage(document.getElementById("health"), healthPack.x, healthPack.y, healthPack.w, healthPack.h);
 
+                var playerHitbox =
+                    player.x < healthPack.x + healthPack.w &&
+                    player.x + 25 > healthPack.x &&
+                    player.y < healthPack.y + healthPack.h &&
+                    player.y + 25 > healthPack.y;
 
-
-
+                if (playerHitbox) {
+                    player.health += 20;
+                    if (player.health > 100) {
+                        player.health = 100;
+                    }
+                    healthPacks.splice(h, 1);
+                }
+            }
+            
+            
             //draw player health bar
             ctx.fillStyle = "red";
             ctx.fillRect(player.x - 25, player.y - 40, 50, 5);
@@ -504,8 +542,11 @@ function main() {
             player.health = 100;
             enemies.length = 0;
             enemyBullets.length = 0;
+            bullets.length = 0;
+            healthPacks.length = 0;
             player.x = c.width / 2;
             player.y = c.height / 2;
+            previousHealthSpawn = 0;
 
 
             ctx.fillStyle = "white";
@@ -523,15 +564,14 @@ function main() {
 
             ctx.fillStyle = 'white';
             ctx.font = "20px Arial";
-            ctx.fillText("Click to Restart", c.width / 2, c.height / 2 + 90);
+            ctx.fillText("Press ENTER to Restart", c.width / 2, c.height / 2 + 90);
 
-
-            //click to start game
-            if (mouse.pressed) {
+            //restart game on Enter key press
+            if (enter) {
                 seconds = 0;
+                kills = 0;
                 switchScenes("game");
             }
-
 
             break;
     }

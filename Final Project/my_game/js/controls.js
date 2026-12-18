@@ -11,6 +11,7 @@ var up = false;
 var down = false;
 var left = false;
 var right = false;
+var enter = false;
 
 /*---Key Press Code-----------*/
 
@@ -19,6 +20,7 @@ function press(e)
 {
     console.log(e.keyCode)
     if(e.keyCode == 87){w = true}
+    if(e.keyCode == 13){enter = true}
     if(e.keyCode == 83){s = true;}
     if(e.keyCode == 65){a = true;}
     if(e.keyCode == 68){d = true;}
@@ -35,6 +37,7 @@ document.addEventListener(`keyup`, release);
 function release(e)
 {
     if(e.keyCode == 87){w = false;}
+    if(e.keyCode == 13){enter = false;}
     if(e.keyCode == 83){s = false;}
     if(e.keyCode == 65){a = false;}
     if(e.keyCode == 68){d = false;}
