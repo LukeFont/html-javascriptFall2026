@@ -389,7 +389,7 @@ function main() {
 
                 //enemies firing at player randomly
                 if (Math.random() < 0.01) {
-                    var bulletSpeed = 2.5;
+                    var bulletSpeed = 4;
                     enemyBullets.push({
                         x: enemy.x,
                         y: enemy.y,
